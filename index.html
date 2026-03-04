@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Langues & Santé - تطبيق تعلم اللغات والصحة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #2196F3;
+            --primary-light: #E3F2FD;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #F44336;
+            --bg: #F5F7FA;
+            --card: #FFFFFF;
+            --text: #1A1A1A;
+            --text-secondary: #666666;
+            --border: #E0E0E0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .phone-frame {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            max-height: 896px;
+            background: var(--bg);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        @media (min-width: 415px) {
+            .phone-frame {
+                height: 90vh;
+                border-radius: 40px;
+                border: 12px solid #1a1a1a;
+            }
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: var(--bg);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding-bottom: 80px;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Header Styles */
+        .header {
+            background: var(--card);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-light);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Home Screen */
+        .home-header {
+            padding: 20px;
+            background: var(--card);
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 20px;
+        }
+
+        .stars-badge {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        .lang-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .lang-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 2px solid var(--border);
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .progress-card {
+            background: var(--card);
+            margin: 20px;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .progress-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .progress-percent {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--bg);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #64B5F6);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .course-card {
+            background: var(--card);
+            margin: 15px 20px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .course-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            position: relative;
+        }
+
+        .course-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--primary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .course-content {
+            padding: 20px;
+        }
+
+        .course-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .course-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .course-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .course-langs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .lang-tag {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+        }
+
+        .challenge-card {
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+            margin: 20px;
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px dashed var(--primary);
+        }
+
+        .challenge-title {
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        /* Categories Screen */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .category-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 25px 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .category-card:active {
+            transform: scale(0.95);
+        }
+
+        .category-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 40px;
+        }
+
+        .category-icon.blue { background: #E3F2FD; color: #2196F3; }
+        .category-icon.orange { background: #FFF3E0; color: #FF9800; }
+        .category-icon.light-blue { background: #E1F5FE; color: #03A9F4; }
+        .category-icon.red { background: #FFEBEE; color: #F44336; }
+        .category-icon.cyan { background: #E0F7FA; color: #00BCD4; }
+        .category-icon.green { background: #E8F5E9; color: #4CAF50; }
+
+        .category-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .category-sub {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .category-ar {
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        /* Library Screen */
+        .section-title {
+            font-size: 24px;
+            font-weight: 800;
+            padding: 20px 20px 10px;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            padding: 0 20px 20px;
+            font-size: 14px;
+        }
+
+        .story-card {
+            background: var(--card);
+            margin: 15px 20px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .story-image {
+            width: 100%;
+            height: 200px;
+            background: #E0E0E0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .story-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .story-content {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .story-info h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .story-info p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(33,150,243,0.3);
+        }
+
+        /* Game Screen */
+        .game-container {
+            padding: 20px;
+            min-height: calc(100% - 80px);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .game-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .game-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .progress-box {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .drop-zone {
+            background: #F5F7FA;
+            border: 3px dashed #CBD5E0;
+            border-radius: 30px;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            min-height: 300px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .drop-slot {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border: 2px dashed #90CAF9;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            position: relative;
+        }
+
+        .drop-slot-number {
+            position: absolute;
+            bottom: 10px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .word-options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .word-card {
+            background: white;
+            border-radius: 20px;
+            padding: 15px 25px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            min-width: 100px;
+        }
+
+        .word-card:active {
+            transform: scale(0.95);
+        }
+
+        .word-card.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .word-lang {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .word-text {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .word-trans {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .check-btn {
+            width: 100%;
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Rewards Screen */
+        .rewards-hero {
+            background: linear-gradient(180deg, #FFF8E1 0%, var(--bg) 100%);
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .star-big {
+            font-size: 80px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 10px 20px rgba(255,193,7,0.3));
+        }
+
+        .stars-count {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .status-badge {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .next-reward {
+            background: var(--card);
+            margin: 20px;
+            padding: 25px;
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .next-reward-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .next-reward-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .next-reward-progress {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .badge-item {
+            text-align: center;
+        }
+
+        .badge-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin: 0 auto 10px;
+            position: relative;
+        }
+
+        .badge-icon.earned {
+            background: #E3F2FD;
+        }
+
+        .badge-icon.earned.green { background: #E8F5E9; color: #4CAF50; }
+        .badge-icon.earned.orange { background: #FFF3E0; color: #FF9800; }
+        .badge-icon.earned.purple { background: #F3E5F5; color: #9C27B0; }
+        .badge-icon.earned.blue { background: #E3F2FD; color: #2196F3; }
+
+        .badge-icon.locked {
+            background: #ECEFF1;
+            color: #B0BEC5;
+            border: 3px dashed #CFD8DC;
+        }
+
+        .badge-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* Settings Screen */
+        .settings-section {
+            margin-bottom: 30px;
+        }
+
+        .settings-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            padding: 0 20px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .settings-item {
+            background: var(--card);
+            margin: 0 20px 12px;
+            padding: 18px 20px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .settings-item-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .settings-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .settings-info h4 {
+            font-size: 16px;
+            margin-bottom: 3px;
+        }
+
+        .settings-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .toggle {
+            width: 50px;
+            height: 28px;
+            background: #E0E0E0;
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle.active {
+            background: var(--primary);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            right: 2px;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .toggle.active::after {
+            transform: translateX(-22px);
+        }
+
+        .language-option {
+            background: var(--card);
+            margin: 0 20px 10px;
+            padding: 18px 20px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .language-option.active {
+            border-color: var(--primary);
+        }
+
+        .lang-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lang-flag {
+            font-size: 24px;
+        }
+
+        .lang-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .check-icon {
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        .parental-box {
+            background: var(--primary-light);
+            margin: 20px;
+            padding: 30px;
+            border-radius: 24px;
+            text-align: center;
+            border: 2px dashed var(--primary);
+        }
+
+        .parental-icon {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .parental-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .parental-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* Word Bank Screen */
+        .word-bank-container {
+            padding: 20px;
+        }
+
+        .word-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .word-progress-bar {
+            height: 8px;
+            background: #E0E0E0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .word-progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 40%;
+            border-radius: 10px;
+        }
+
+        .word-card-large {
+            background: var(--card);
+            border-radius: 30px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .word-image-large {
+            width: 100%;
+            height: 300px;
+            background: #F5F5F5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 120px;
+        }
+
+        .word-image-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .word-details {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .word-main {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .word-lang-label {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .translations {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+        }
+
+        .translation {
+            text-align: center;
+        }
+
+        .translation-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .translation-word {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .listen-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            cursor: pointer;
+        }
+
+        .word-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #E0E0E0;
+        }
+
+        .dot.active {
+            background: var(--primary);
+            width: 24px;
+            border-radius: 5px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 20px;
+            border: 2px solid var(--border);
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 25px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px 15px;
+            color: var(--text-secondary);
+            transition: color 0.3s;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item i {
+            font-size: 24px;
+        }
+
+        .nav-item span {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .nav-item.center-btn {
+            background: var(--primary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: -30px;
+            box-shadow: 0 5px 20px rgba(33,150,243,0.4);
+        }
+
+        .nav-item.center-btn i {
+            font-size: 28px;
+        }
+
+        /* Utility Classes */
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 8px; }
+        .text-primary { color: var(--primary); }
+        .font-bold { font-weight: 700; }
+        .mb-4 { margin-bottom: 16px; }
+        .hidden { display: none !important; }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .animate-in {
+            animation: slideIn 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-frame">
+    
+    <!-- Screen 1: Home -->
+    <div class="screen active" id="screen-home">
+        <div class="home-header">
+            <div class="flex justify-between items-center mb-4">
+                <div style="display: flex; gap: 5px;">
+                    <span style="font-size: 24px;">⭐</span>
+                    <span style="font-size: 24px;">⭐</span>
+                </div>
+                <h1 style="font-size: 22px; font-weight: 800;">Langues & Santé</h1>
+                <div class="stars-badge">
+                    <span>⭐</span>
+                    <span>125</span>
+                </div>
+            </div>
+            
+            <div class="lang-selector">
+                <button class="lang-btn">AR</button>
+                <button class="lang-btn active">FR</button>
+                <button class="lang-btn">EN</button>
+            </div>
+        </div>
+
+        <div class="progress-card">
+            <div class="progress-header">
+                <span class="progress-title">Progression du jour</span>
+                <span class="progress-percent">65%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 65%"></div>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 14px;">
+                Continue comme ça ! Plus que 3 leçons pour aujourd'hui.
+            </p>
+        </div>
+
+        <div class="course-card">
+            <div class="course-image" style="background: linear-gradient(135deg, #FFE0B2, #FFCC80); position: relative;">
+                <div style="font-size: 60px; opacity: 0.5;">🧱</div>
+                <div class="course-badge">POPULAIRE</div>
+            </div>
+            <div class="course-content">
+                <h3 class="course-title">Apprendre les Langues</h3>
+                <p class="course-desc">Des jeux interactifs et amusants pour maîtriser 3 langues.</p>
+                <div class="course-footer">
+                    <div class="course-langs">
+                        <div class="lang-tag">AR</div>
+                        <div class="lang-tag">FR</div>
+                        <div class="lang-tag">EN</div>
+                    </div>
+                    <button class="btn-primary" onclick="navigateTo('categories')">Commencer</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="course-card">
+            <div class="course-image" style="background: linear-gradient(135deg, #B2DFDB, #80CBC4); position: relative;">
+                <div style="font-size: 60px; opacity: 0.5;">🥗</div>
+                <div class="course-badge" style="background: #26A69A;">NOUVEAU</div>
+            </div>
+            <div class="course-content">
+                <h3 class="course-title">Sensibilisation Santé</h3>
+                <p class="course-desc">Découvre comment bien manger et prendre soin de ton corps.</p>
+                <div class="course-footer">
+                    <div style="display: flex; align-items: center; gap: 5px; color: #26A69A; font-size: 13px; font-weight: 600;">
+                        <span>📋</span>
+                        <span>Contenu éducatif</span>
+                    </div>
+                    <button class="btn-primary" style="background: #26A69A;">Explorer</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="challenge-card">
+            <div class="challenge-title">Défi de la semaine</div>
+            <p style="font-size: 14px; color: var(--text-secondary);">
+                Apprends 10 mots sur les fruits en Arabe !
+            </p>
+        </div>
+    </div>
+
+    <!-- Screen 2: Categories -->
+    <div class="screen" id="screen-categories">
+        <div class="header">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <h1 class="header-title">Langues & Santé</h1>
+            <div style="width: 40px;"></div>
+        </div>
+
+        <div style="padding: 20px;">
+            <h2 class="section-title" style="padding: 0 0 10px 0;">Explore & Learn</h2>
+            <p class="section-subtitle" style="padding: 0 0 20px 0;">Choose a category to start your journey</p>
+        </div>
+
+        <div class="categories-grid">
+            <div class="category-card" onclick="navigateTo('game')">
+                <div class="category-icon blue">❤️</div>
+                <div class="category-title" style="color: #2196F3;">MY BODY</div>
+                <div class="category-sub">Mon corps</div>
+                <div class="category-ar">جسدي</div>
+            </div>
+
+            <div class="category-card">
+                <div class="category-icon orange">🍴</div>
+                <div class="category-title" style="color: #FF9800;">NUTRITION</div>
+                <div class="category-sub">Alimentation</div>
+                <div class="category-ar">تغذية</div>
+            </div>
+
+            <div class="category-card">
+                <div class="category-icon light-blue">🧼</div>
+                <div class="category-title" style="color: #03A9F4;">HYGIENE</div>
+                <div class="category-sub">Hygiène</div>
+                <div class="category-ar">نظافة</div>
+            </div>
+
+            <div class="category-card">
+                <div class="category-icon red">🏥</div>
+                <div class="category-title" style="color: #F44336;">HOSPITAL</div>
+                <div class="category-sub">L'hôpital</div>
+                <div class="category-ar">مستشفى</div>
+            </div>
+
+            <div class="category-card">
+                <div class="category-icon cyan">🦷</div>
+                <div class="category-title" style="color: #00BCD4;">DENTIST</div>
+                <div class="category-sub">Le dentiste</div>
+                <div class="category-ar">طبيب الأسنان</div>
+            </div>
+
+            <div class="category-card">
+                <div class="category-icon green">🏋️</div>
+                <div class="category-title" style="color: #4CAF50;">EXERCISE</div>
+                <div class="category-sub">Exercice</div>
+                <div class="category-ar">تمارين</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 3: Game -->
+    <div class="screen" id="screen-game">
+        <div class="header">
+            <button class="back-btn" onclick="navigateTo('categories')">←</button>
+            <div style="text-align: center;">
+                <div style="font-size: 18px; font-weight: 700;">Match the Word</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">LEVEL 4: HUMAN BODY</div>
+            </div>
+            <button class="back-btn" style="background: var(--primary-light); color: var(--primary);">?</button>
+        </div>
+
+        <div class="game-container">
+            <div class="progress-box">
+                <div class="flex justify-between items-center mb-4">
+                    <span style="font-weight: 700; color: var(--primary);">Your Progress</span>
+                    <span style="font-weight: 700;">3/5</span>
+                </div>
+                <div class="progress-bar" style="margin-bottom: 10px;">
+                    <div class="progress-fill" style="width: 60%;"></div>
+                </div>
+                <p style="text-align: center; color: var(--text-secondary); font-size: 14px;">
+                    You're doing great! Almost there! ☀️
+                </p>
+            </div>
+
+            <div class="game-header">
+                <h2 class="game-title">Drag the labels to the icons</h2>
+                <p class="game-subtitle">Match the correct part of the face</p>
+            </div>
+
+            <div class="drop-zone">
+                <div class="drop-slot">
+                    <span style="font-size: 40px; color: var(--primary);">👁️</span>
+                    <span class="drop-slot-number">1</span>
+                </div>
+                <div class="drop-slot">
+                    <span style="font-size: 40px; color: var(--primary);">💨</span>
+                    <span class="drop-slot-number">2</span>
+                </div>
+                <div class="drop-slot">
+                    <span style="font-size: 40px; color: var(--primary);">😊</span>
+                    <span class="drop-slot-number">3</span>
+                </div>
+            </div>
+
+            <div class="word-options">
+                <div class="word-card" onclick="selectWord(this)">
+                    <div class="word-lang">AR</div>
+                    <div class="word-text" style="font-family: 'Arial', sans-serif;">العين</div>
+                    <div class="word-trans">Eye</div>
+                </div>
+                <div class="word-card" onclick="selectWord(this)">
+                    <div class="word-lang">FR</div>
+                    <div class="word-text">Nez</div>
+                    <div class="word-trans">Nose</div>
+                </div>
+                <div class="word-card" onclick="selectWord(this)">
+                    <div class="word-lang">EN</div>
+                    <div class="word-text">Mouth</div>
+                    <div class="word-trans">Bouche</div>
+                </div>
+            </div>
+
+            <button class="check-btn">
+                <span>✓</span>
+                <span>Check Answer</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Screen 4: Library -->
+    <div class="screen" id="screen-library">
+        <div class="header">
+            <div class="header-icon">📖</div>
+            <h1 class="header-title">Health Stories</h1>
+            <button class="back-btn" style="visibility: hidden;">🔍</button>
+        </div>
+
+        <h2 class="section-title">Your Library</h2>
+        <p class="section-subtitle">Continue learning with fun adventures</p>
+
+        <div class="story-card">
+            <div class="story-image">
+                <span>300×300</span>
+            </div>
+            <div class="story-content">
+                <div class="story-info">
+                    <h3>The Magic of Soap</h3>
+                    <p>Learn how bubbles fight germs</p>
+                </div>
+                <button class="play-btn">▶</button>
+            </div>
+        </div>
+
+        <div class="story-card">
+            <div class="story-image">
+                <span>300×300</span>
+            </div>
+            <div class="story-content">
+                <div class="story-info">
+                    <h3>The Strong Tooth</h3>
+                    <p>The secret to a bright smile</p>
+                </div>
+                <button class="play-btn">▶</button>
+            </div>
+        </div>
+
+        <div class="story-card">
+            <div class="story-image" style="padding: 0;">
+                <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&h=300&fit=crop" alt="Vegetables">
+            </div>
+            <div class="story-content">
+                <div class="story-info">
+                    <h3>Eating Rainbow Colors</h3>
+                    <p>Superpowers from healthy foods</p>
+                </div>
+                <button class="play-btn">▶</button>
+            </div>
+        </div>
+
+        <div class="story-card">
+            <div class="story-image">
+                <span>300×300</span>
+            </div>
+            <div class="story-content">
+                <div class="story-info">
+                    <h3>Dreamy Deep Sleep</h3>
+                    <p>Why rest is your best friend</p>
+                </div>
+                <button class="play-btn">▶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 5: Word Bank -->
+    <div class="screen" id="screen-wordbank">
+        <div class="header">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <h1 class="header-title">Word Bank</h1>
+            <div style="width: 40px;"></div>
+        </div>
+
+        <div class="word-bank-container">
+            <div class="word-progress">
+                <span>4 of 10 words</span>
+                <span style="color: var(--primary); font-weight: 700;">40% Complete</span>
+            </div>
+            <div class="word-progress-bar">
+                <div class="word-progress-fill"></div>
+            </div>
+
+            <div class="word-card-large">
+                <div class="word-image-large">
+                    <img src="https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&h=400&fit=crop" alt="Apple">
+                </div>
+                <div class="word-details">
+                    <h2 class="word-main">Apple</h2>
+                    <div class="word-lang-label">ENGLISH (EN)</div>
+                    
+                    <div class="translations">
+                        <div class="translation">
+                            <div class="translation-label">French</div>
+                            <div class="translation-word">Pomme</div>
+                        </div>
+                        <div class="translation">
+                            <div class="translation-label">Arabic</div>
+                            <div class="translation-word" style="font-family: 'Arial', sans-serif;">تفاحة</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="listen-btn">
+                <span>🔊</span>
+                <span>Listen</span>
+            </button>
+
+            <div class="word-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn">
+                    <span>←</span>
+                    <span>Back</span>
+                </button>
+                <button class="nav-btn">
+                    <span>Next</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 6: Rewards -->
+    <div class="screen" id="screen-rewards">
+        <div class="header">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <h1 class="header-title">My Rewards</h1>
+            <div style="width: 40px;"></div>
+        </div>
+
+        <div class="rewards-hero">
+            <div class="star-big">⭐</div>
+            <div class="stars-count">450 Stars!</div>
+            <div class="status-badge">Gold Member Status</div>
+        </div>
+
+        <div class="next-reward">
+            <div class="next-reward-header">
+                <div>
+                    <div class="next-reward-title">Next Big Reward</div>
+                    <div style="color: var(--text-secondary); font-size: 14px;">Free Signature Smoothie</div>
+                </div>
+                <div class="next-reward-progress">450/600</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 75%;"></div>
+            </div>
+            <p style="text-align: center; color: var(--text-secondary); font-size: 14px; margin-top: 10px;">
+                Only 150 more stars to unlock your treat!
+            </p>
+        </div>
+
+        <div style="padding: 0 20px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 20px; font-weight: 700;">Earned Badges</h3>
+            <span style="color: var(--primary); font-weight: 600;">View All</span>
+        </div>
+
+        <div class="badges-grid">
+            <div class="badge-item">
+                <div class="badge-icon earned">🧼</div>
+                <div class="badge-name">Hand Washer</div>
+            </div>
+            <div class="badge-item">
+                <div class="badge-icon earned green">🍃</div>
+                <div class="badge-name">Fruit Lover</div>
+            </div>
+            <div class="badge-item">
+                <div class="badge-icon earned orange">🔥</div>
+                <div class="badge-name">Daily Streak</div>
+            </div>
+            <div class="badge-item">
+                <div class="badge-icon earned purple">🪴</div>
+                <div class="badge-name">Eco Hero</div>
+            </div>
+            <div class="badge-item">
+                <div class="badge-icon earned blue">💧</div>
+                <div class="badge-name">Hydrated</div>
+            </div>
+            <div class="badge-item">
+                <div class="badge-icon locked">🕐</div>
+                <div class="badge-name">Early Bird</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 7: Settings -->
+    <div class="screen" id="screen-settings">
+        <div class="header">
+            <button class="back-btn" onclick="navigateTo('home')">←</button>
+            <h1 class="header-title">Settings</h1>
+            <div style="width: 40px;"></div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-label">Audio & Sounds</div>
+            
+            <div class="settings-item">
+                <div class="settings-item-left">
+                    <div class="settings-icon">🔊</div>
+                    <div class="settings-info">
+                        <h4>Sound Effects</h4>
+                        <p>Game sounds and buttons</p>
+                    </div>
+                </div>
+                <div class="toggle active" onclick="toggleSwitch(this)"></div>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-item-left">
+                    <div class="settings-icon" style="background: #F3E5F5; color: #9C27B0;">🎵</div>
+                    <div class="settings-info">
+                        <h4>Background Music</h4>
+                        <p>Relaxing melodies</p>
+                    </div>
+                </div>
+                <div class="toggle" onclick="toggleSwitch(this)"></div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-label">Language Selection</div>
+            
+            <div class="language-option active">
+                <div class="lang-info">
+                    <span class="lang-flag">🇸🇦</span>
+                    <span class="lang-name" style="font-family: 'Arial', sans-serif;">العربية (Arabic)</span>
+                </div>
+                <span class="check-icon">✓</span>
+            </div>
+
+            <div class="language-option">
+                <div class="lang-info">
+                    <span class="lang-flag">🇫🇷</span>
+                    <span class="lang-name">Français (French)</span>
+                </div>
+            </div>
+
+            <div class="language-option">
+                <div class="lang-info">
+                    <span class="lang-flag">🇺🇸</span>
+                    <span class="lang-name">English</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="parental-box">
+            <div class="parental-icon">👨‍👩‍👧‍👦</div>
+            <div class="parental-title">Parental Control</div>
+            <div class="parental-desc">Set time limits and manage learning progress</div>
+            <button class="btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                <span>🔒</span>
+                <span>Unlock Parent Dashboard</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav" id="nav-home">
+        <div class="nav-item active" onclick="navigateTo('home')">
+            <span>🏠</span>
+            <span>Accueil</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('library')">
+            <span>📖</span>
+            <span>Leçons</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('rewards')">
+            <span>❤️</span>
+            <span>Santé</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('settings')">
+            <span>👤</span>
+            <span>Profil</span>
+        </div>
+    </div>
+
+    <div class="bottom-nav hidden" id="nav-categories">
+        <div class="nav-item" onclick="navigateTo('home')">
+            <span>🏠</span>
+            <span>HOME</span>
+        </div>
+        <div class="nav-item active" onclick="navigateTo('categories')">
+            <span>📋</span>
+            <span>CATEGORIES</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('game')">
+            <span>🎮</span>
+            <span>GAMES</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('settings')">
+            <span>👤</span>
+            <span>PROFILE</span>
+        </div>
+    </div>
+
+    <div class="bottom-nav hidden" id="nav-game">
+        <div class="nav-item active" onclick="navigateTo('game')">
+            <span>🎓</span>
+            <span>Learn</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('rewards')">
+            <span>🏆</span>
+            <span>Awards</span>
+        </div>
+        <div class="nav-item center-btn" onclick="navigateTo('wordbank')">
+            <span>▶</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('categories')">
+            <span>📊</span>
+            <span>Levels</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('settings')">
+            <span>👤</span>
+            <span>Profile</span>
+        </div>
+    </div>
+
+    <div class="bottom-nav hidden" id="nav-library">
+        <div class="nav-item" onclick="navigateTo('home')">
+            <span>📖</span>
+            <span>Library</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('categories')">
+            <span>🎯</span>
+            <span>Discover</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('rewards')">
+            <span>❤️</span>
+            <span>Favorites</span>
+        </div>
+        <div class="nav-item active" onclick="navigateTo('settings')">
+            <span>⚙️</span>
+            <span>Settings</span>
+        </div>
+    </div>
+
+    <div class="bottom-nav hidden" id="nav-rewards">
+        <div class="nav-item" onclick="navigateTo('home')">
+            <span>🏠</span>
+            <span>Home</span>
+        </div>
+        <div class="nav-item active" onclick="navigateTo('rewards')">
+            <span>🎖️</span>
+            <span>Rewards</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('categories')">
+            <span>🏷️</span>
+            <span>Offers</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('settings')">
+            <span>👤</span>
+            <span>Profile</span>
+        </div>
+    </div>
+
+    <div class="bottom-nav hidden" id="nav-wordbank">
+        <div class="nav-item active" onclick="navigateTo('wordbank')">
+            <span>📖</span>
+            <span>Learn</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('game')">
+            <span>🔄</span>
+            <span>Review</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('rewards')">
+            <span>📊</span>
+            <span>Progress</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('settings')">
+            <span>⚙️</span>
+            <span>Profile</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Navigation System
+    function navigateTo(screenName) {
+        // Hide all screens
+        document.querySelectorAll('.screen').forEach(screen => {
+            screen.classList.remove('active');
+        });
+        
+        // Hide all navs
+        document.querySelectorAll('.bottom-nav').forEach(nav => {
+            nav.classList.add('hidden');
+        });
+        
+        // Show target screen
+        const targetScreen = document.getElementById(`screen-${screenName}`);
+        if (targetScreen) {
+            targetScreen.classList.add('active');
+            targetScreen.classList.add('animate-in');
+            setTimeout(() => targetScreen.classList.remove('animate-in'), 500);
+        }
+        
+        // Show appropriate nav
+        const navMap = {
+            'home': 'nav-home',
+            'categories': 'nav-categories',
+            'game': 'nav-game',
+            'library': 'nav-library',
+            'rewards': 'nav-rewards',
+            'settings': 'nav-home',
+            'wordbank': 'nav-wordbank'
+        };
+        
+        const targetNav = document.getElementById(navMap[screenName]);
+        if (targetNav) {
+            targetNav.classList.remove('hidden');
+        }
+    }
+
+    // Toggle Switch Functionality
+    function toggleSwitch(element) {
+        element.classList.toggle('active');
+    }
+
+    // Word Selection in Game
+    function selectWord(element) {
+        document.querySelectorAll('.word-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        element.classList.add('selected');
+    }
+
+    // Language Selection
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    // Language Option Selection
+    document.querySelectorAll('.language-option').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.language-option').forEach(o => {
+                o.classList.remove('active');
+                const check = o.querySelector('.check-icon');
+                if (check) check.remove();
+            });
+            this.classList.add('active');
+            if (!this.querySelector('.check-icon')) {
+                const check = document.createElement('span');
+                check.className = 'check-icon';
+                check.textContent = '✓';
+                this.appendChild(check);
+            }
+        });
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        navigateTo('home');
+    });
+</script>
+
+</body>
+</html>
